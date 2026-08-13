@@ -1,137 +1,137 @@
-# queimadasR: Análise de Dados de Queimadas com Aplicações em Saúde Ambiental
+# queimadasR: Wildfire Data Analysis with Applications in Environmental Health
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![R Version](https://img.shields.io/badge/R-%3E%3D4.0-blue.svg)](https://www.r-project.org/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.18879882-blue.svg)](https://doi.org/10.5281/zenodo.18879882)
 [![queimadasR](https://img.shields.io/badge/queimadasR-v0.2.0-brightgreen.svg)](https://github.com/wtassinari/queimadasR)
 
-## 📖 Descrição
+## 📖 Description
 
-Este repositório contém os scripts e dados de suporte para o artigo **"queimadasR: pacote para download e análise de dados de queimadas do Instituto Nacional de Pesquisas Espaciais (INPE) com aplicações em Saúde Ambiental"**.
+This repository contains the scripts and supporting data for the article **"queimadasR: package for downloading and analyzing wildfire data from the National Institute for Space Research (INPE) with applications in Environmental Health"**.
 
-O projeto demonstra como integrar dados de focos de queimadas do INPE com dados de saúde do DATASUS, analisando a relação entre queimadas e internações hospitalares por causas respiratórias e circulatórias de algumas UFs da Região Norte do Brasil (2020-2025).
+The project demonstrates how to integrate INPE wildfire hotspot data with DATASUS health data, analyzing the relationship between wildfires and hospital admissions for respiratory and circulatory causes in selected states of Brazil's Northern Region (2020–2025).
 
-## 🎯 Objetivos
+## 🎯 Objectives
 
-O artigo e os scripts aqui apresentados têm como objetivos:
+The article and scripts presented here aim to:
 
-- **Apresentar o pacote `queimadasR`**: Uma ferramenta R para download automatizado de dados de queimadas do Instituto Nacional de Pesquisas Espaciais (INPE)
-- **Integrar dados multifonte**: Combinar dados de queimadas, saúde e clima para análises abrangentes
-- **Demonstrar aplicações em Saúde Ambiental**: Exemplificar como dados de queimadas podem ser relacionados com impactos na saúde pública
-- **Fornecer código reprodutível**: Disponibilizar scripts documentados e reutilizáveis para a comunidade científica
+- **Present the `queimadasR` package**: An R tool for the automated download of wildfire data from the National Institute for Space Research (INPE).
+- **Integrate data from multiple sources**: Combine wildfire, health, and climate data for comprehensive analyses.
+- **Demonstrate applications in Environmental Health**: Illustrate how wildfire data can be related to public health impacts.
+- **Provide reproducible code**: Make documented, reusable scripts available to the scientific community.
 
-## 📊 Figuras Principais
+## 📊 Main Figures
 
-### Figura 1: Série Histórica Mensal (2020-2025)
+### Figure 1: Monthly Time Series (2020–2025)
 
-Série histórica mensal dos focos de queimadas e das internações por causas respiratórias e circulatórias de algumas UFs da Região Norte do Brasil (2020-2025).
+Monthly time series of wildfire hotspots and hospital admissions for respiratory and circulatory causes in selected states of Brazil's Northern Region (2020–2025).
 
-**Características:**
-- Barras vermelhas: Focos de queimadas (eixo y esquerdo)
-- Linha azul: Internações respiratórias (eixo y direito)
-- Linha verde: Internações circulatórias (eixo y direito)
+**Characteristics:**
+- Red bars: Wildfire hotspots (left y-axis).
+- Blue line: Respiratory hospitalizations (right y-axis).
+- Green line: Circulatory hospitalizations (right y-axis).
 
-### Figura 2: Distribuição Mensal (2020-2025)
+### Figure 2: Monthly Distribution (2020–2025)
 
-Distribuição mensal da precipitação média e FRP médio na data de ocorrência dos focos de queimadas  de algumas UFs da Região Norte do Brasil, 2022-2024.
+Monthly distribution of mean precipitation and mean FRP on the dates when wildfire hotspots occurred in selected states of Brazil's Northern Region, 2022–2024.
 
-**Características:**
+**Characteristics:**
 
-- Linha verde: Precipitação média (eixo y esquerdo)
-- Linha vermelha: FRP médio - Fire Radiative Power (eixo y direito)
+- Green line: Mean precipitation (left y-axis).
+- Red line: Mean FRP — Fire Radiative Power (right y-axis).
 
-### Pré-requisitos
+### Prerequisites
 
-- **R** versão 4.0 ou superior
-- **RStudio** (recomendado, mas não obrigatório)
-- Conexão com a internet (para download de dados)
+- **R** version 4.0 or later.
+- **RStudio** (recommended but not required).
+- Internet connection (for data download).
 
-### Instalação de Pacotes
+### Package Installation
 
-Execute o seguinte comando no R para instalar todos os pacotes necessários:
+Run the following command in R to install all required packages:
 
 ```r
-# Instalar pacotes do CRAN
+# Install CRAN packages
 install.packages(c(
   "dplyr", "tidyr", "lubridate", "stringr", "purrr",
   "ggplot2", "gridExtra", "scales", "tibble"
 ))
 
-# Instalar pacotes do GitHub
+# Install GitHub packages
 if (!require("remotes")) install.packages("remotes")
 remotes::install_github("wtassinari/queimadasR", force = TRUE)
 remotes::install_github("rfsaldanha/microdatasus")
 ```
 
-### Execução do Script
+### Running the Script
 
-1. **Clone o repositório:**
+1. **Clone the repository:**
    ```bash
    git clone https://github.com/wtassinari/paper_queimadasR.git
    cd paper_queimadasR
    ```
 
-2. **Abra o script no RStudio:**
+2. **Open the script in RStudio:**
    ```r
-   # No console do R
+   # In the R console
    source("script_figuras_queimadasR.R")
    ```
 
-3. **Aguarde a conclusão:**
-   - O download de dados pode levar 15-30 minutos
-   - Os gráficos serão salvos automaticamente em PNG
-   - Os dados processados serão salvos em CSV
+3. **Wait for completion:**
+   - Data downloads may take 15–30 minutes.
+   - Charts will be saved automatically as PNG files.
+   - Processed data will be saved as CSV files.
 
-## 💻 Script Completo
+## 💻 Complete Script
 
-O script abaixo reproduz as análises e gráficos apresentados no artigo. Ele está totalmente documentado e comentado para facilitar a compreensão e modificação.
+The script below reproduces the analyses and charts presented in the article. It is fully documented and commented to facilitate understanding and modification.
 
 ```r
 ## ============================================================
-## SCRIPT: Reprodução das Figuras do Artigo queimadasR
+## SCRIPT: Reproducing Figures from the queimadasR Article
 ## ============================================================
 ##
-## Título: queimadasR: pacote para download e análise de dados
-##         de queimadas do Instituto Nacional de Pesquisas
-##         Espaciais (INPE) com aplicações em Saúde Ambiental
+## Title: queimadasR: package for downloading and analyzing
+##        wildfire data from the National Institute for Space
+##        Research (INPE) with applications in Environmental Health
 ##
-## Descrição: Reproduz as figuras do artigo a partir de dados de
-##            focos de queimadas (INPE, via pacote queimadasR) e
-##            de internações hospitalares (DATASUS/SIH, via
-##            pacote microdatasus) para os estados da Região
-##            Norte do Brasil, 2020-2025.
+## Description: Reproduces the figures in the article using data on
+##              wildfire hotspots (INPE, via the queimadasR package)
+##              and hospital admissions (DATASUS/SIH, via the
+##              microdatasus package) for states in Brazil's
+##              Northern Region, 2020–2025.
 ##
-## Repositório: https://github.com/wtassinari/paper_queimadasR
+## Repository: https://github.com/wtassinari/paper_queimadasR
 ##
-## NOTA: Ajuste `siglas_norte` na Seção 1 caso queira trabalhar
-##       com um subconjunto de estados diferente do usado aqui.
+## NOTE: Adjust `siglas_norte` in Section 1 if you want to work
+##       with a subset of states different from the one used here.
 ## ============================================================
 
 
 ## ============================================================
-## 0. SETUP INICIAL
+## 0. INITIAL SETUP
 ## ============================================================
 
 rm(list = ls())
 
-library(queimadasR)      # Download de dados de queimadas do INPE
-library(microdatasus)    # Acesso a dados do DATASUS
-library(dplyr)           # Manipulação de dados
-library(tidyr)           # Transformação de dados
-library(lubridate)       # Manipulação de datas
-library(stringr)         # Manipulação de strings
-library(purrr)           # Programação funcional (map_df, map2_df)
-library(ggplot2)         # Visualização de dados
-library(scales)          # Escalas para ggplot2
-library(tibble)          # Tibbles para dados estruturados
+library(queimadasR)      # Download INPE wildfire data
+library(microdatasus)    # Access DATASUS data
+library(dplyr)           # Data manipulation
+library(tidyr)           # Data transformation
+library(lubridate)       # Date manipulation
+library(stringr)         # String manipulation
+library(purrr)           # Functional programming (map_df, map2_df)
+library(ggplot2)         # Data visualization
+library(scales)          # Scales for ggplot2
+library(tibble)          # Tibbles for structured data
 
 
 ## ============================================================
-## 1. ESTADOS DA REGIÃO NORTE
+## 1. STATES IN THE NORTHERN REGION
 ## ============================================================
-## Dicionário sigla -> nome completo, necessário porque o
-## queimadasR usa nomes completos de UF e o microdatasus usa
-## siglas.
+## Abbreviation -> full-name dictionary, required because
+## queimadasR uses full state names and microdatasus uses
+## abbreviations.
 
 uf_dict <- tribble(
   ~sigla, ~nome_completo,
@@ -145,30 +145,30 @@ nomes_norte  <- uf_dict$nome_completo
 
 
 ## ============================================================
-## ETAPA 1 — Aquisição dos dados de queimadas (queimadasR)
+## STEP 1 — Wildfire data acquisition (queimadasR)
 ## ============================================================
 
 focos <- download_fire_spots(
   start_date_str     = "01/01/2020",
   end_date_str       = "31/12/2025",
   target_states      = nomes_norte,
-  target_satellites  = c("AQUA_M-T"),   # satélite de referência do INPE
-  timeout            = 1800,            # recomendado >= 1200s
+  target_satellites  = c("AQUA_M-T"),   # INPE reference satellite
+  timeout            = 1800,             # recommended >= 1200s
   deduplicate_final  = TRUE
 )
 
-## Criar variáveis de agregação temporal
+## Create temporal aggregation variables
 focos <- focos %>%
   mutate(
     ano    = format(as.Date(data_pas), "%Y"),
     mes    = format(as.Date(data_pas), "%m"),
     anomes = format(as.Date(data_pas), "%Y-%m"),
-    estado = toupper(estado)   # garantir maiúsculas (já vem assim, mas por segurança)
+    estado = toupper(estado)   # ensure uppercase (already supplied this way, but for safety)
   )
 
 
 ## ============================================================
-## ETAPA 2 — Agregação mensal dos indicadores ambientais
+## STEP 2 — Monthly aggregation of environmental indicators
 ## ============================================================
 
 indicadores_amb <- focos %>%
@@ -185,12 +185,12 @@ indicadores_amb <- focos %>%
 
 
 ## ============================================================
-## 3. AQUISIÇÃO DOS DADOS DE INTERNAÇÕES (DATASUS/SIH)
+## 3. HOSPITAL ADMISSIONS DATA ACQUISITION (DATASUS/SIH)
 ## ============================================================
-## CID-10:
-##   J00-J99 -> Doenças do aparelho respiratório
-##   I00-I99 -> Doenças do aparelho circulatório
-## Período: 2020-2025
+## ICD-10:
+##   J00-J99 -> Diseases of the respiratory system
+##   I00-I99 -> Diseases of the circulatory system
+## Period: 2020–2025
 
 sih_norte <- fetch_datasus(
   year_start         = 2020,
@@ -201,33 +201,33 @@ sih_norte <- fetch_datasus(
   information_system = "SIH-RD"
 )
 
-## Pré-processamento das variáveis do SIH
+## Pre-processing SIH variables
 sih_norte <- process_sih(sih_norte)
 
-## Garantir que DT_INTER seja character antes de converter
-## (process_sih pode alterar o tipo da coluna)
+## Ensure DT_INTER is character before conversion
+## (process_sih may change the column type)
 sih_norte <- sih_norte %>%
   mutate(DT_INTER = as.character(DT_INTER))
 
-## Filtragem por capítulos da CID-10
+## Filtering by ICD-10 chapters
 sih_resp <- sih_norte %>%
-  filter(grepl("^J", DIAG_PRINC, ignore.case = FALSE))   # Respiratório (J00–J99)
+  filter(grepl("^J", DIAG_PRINC, ignore.case = FALSE))   # Respiratory (J00–J99)
 
 sih_circ <- sih_norte %>%
-  filter(grepl("^I", DIAG_PRINC, ignore.case = FALSE))   # Circulatório (I00–I99)
+  filter(grepl("^I", DIAG_PRINC, ignore.case = FALSE))   # Circulatory (I00–I99)
 
-## Junta as duas causas num único data frame, marcando o tipo,
-## para manter compatibilidade com a Etapa 4 (agregação mensal)
+## Combine the two causes into a single data frame, marking the type,
+## to maintain compatibility with Step 4 (monthly aggregation)
 internacoes <- bind_rows(
-  sih_resp %>% mutate(tipo = "Respiratória"),
-  sih_circ %>% mutate(tipo = "Circulatória")
+  sih_resp %>% mutate(tipo = "Respiratory"),
+  sih_circ %>% mutate(tipo = "Circulatory")
 )
 
 ## ============================================================
-## 4. PROCESSAMENTO E AGREGAÇÃO DOS DADOS
+## 4. DATA PROCESSING AND AGGREGATION
 ## ============================================================
 
-# Focos agregados por mês (todos os estados combinados)
+# Hotspots aggregated by month (all states combined)
 focos_mes <- focos %>%
   mutate(anomes = format(as.Date(data_pas), "%Y-%m")) %>%
   group_by(anomes) %>%
@@ -235,30 +235,30 @@ focos_mes <- focos %>%
   mutate(data = as.Date(paste0(anomes, "-01"))) %>%
   arrange(data)
 
-# Internações agregadas por mês e tipo de causa
+# Hospital admissions aggregated by month and type of cause
 internacoes_mes <- internacoes %>%
-  # A coluna DT_INTER já está no formato "YYYY-MM-DD", 
-  # então basta usar as.Date() diretamente ou ymd() do lubridate
+  # The DT_INTER column is already in "YYYY-MM-DD" format,
+  # so use as.Date() directly or lubridate's ymd()
   mutate(data_internacao = as.Date(DT_INTER)) %>%
-  # Remover registros onde a data é NA para evitar erros nas etapas seguintes
+  # Remove records in which the date is NA to prevent errors in subsequent steps
   drop_na(data_internacao) %>%
-  # Agrupar por ano, mês e tipo
+  # Group by year, month, and type
   group_by(
     ano = year(data_internacao),
     mes = month(data_internacao),
     tipo
   ) %>%
-  # Contar o número de internações
+  # Count the number of hospital admissions
   summarise(n_internacoes = n(), .groups = "drop") %>%
   
-  # Recriar a data para o primeiro dia do mês
+  # Recreate the date using the first day of the month
   mutate(
-    # Usando make_date do lubridate (mais seguro e limpo que paste0 + as.Date)
+    # Using lubridate's make_date (safer and cleaner than paste0 + as.Date)
     data = make_date(year = ano, month = mes, day = 1)
   ) %>%
   arrange(data)
 
-# Formato longo: uma coluna por tipo de causa
+# Wide format: one column for each type of cause
 internacoes_longo <- internacoes_mes %>%
   pivot_wider(
     names_from  = tipo,
@@ -266,45 +266,45 @@ internacoes_longo <- internacoes_mes %>%
     values_fill = 0
   )
 
-# Junta focos de queimadas e internações num único data frame mensal
+# Combine wildfire hotspots and hospital admissions into a single monthly data frame
 dados_combinados <- focos_mes %>%
   left_join(internacoes_longo, by = "data") %>%
-  replace_na(list(Respiratória = 0, Circulatória = 0)) %>%
+  replace_na(list(Respiratory = 0, Circulatory = 0)) %>%
   arrange(data)
 
 ## ============================================================
-## FIGURA 1: Série histórica mensal — focos de queimadas x
-## internações por causas respiratórias e circulatórias
-## (Região Norte, 2020-2025)
+## FIGURE 1: Monthly time series — wildfire hotspots vs.
+## hospital admissions due to respiratory and circulatory causes
+## (Northern Region, 2020–2025)
 ## ============================================================
 dados_figura1 <- dados_combinados %>%
   filter(data >= as.Date("2020-01-01"), data <= as.Date("2025-12-31"))
 
-# Defina o teto desejado para cada eixo
+# Set the desired maximum for each axis
 limite_focos       <- 50000
-limite_internacoes <- 6000  # ajuste conforme o valor máximo real de internações
+limite_internacoes <- 6000  # adjust according to the actual maximum number of hospital admissions
 
-# Fator de conversão entre as duas escalas
+# Conversion factor between the two scales
 fator <- limite_focos / limite_internacoes
 
 fig1 <- ggplot(dados_figura1, aes(x = data)) +
   
-  # Coluna de focos de queimadas (escala primária, sem transformação)
+  # Wildfire hotspot bars (primary scale, untransformed)
   geom_col(aes(y = n_focos), fill = "#E74C3C", alpha = 0.7, width = 20) +
   
-  # Linhas de internações — multiplicadas pelo fator para "subir" até a escala do eixo primário
-  geom_line(aes(y = Respiratória * fator, color = "Internações respiratórias"),
+  # Hospital admission lines — multiplied by the factor to scale up to the primary-axis scale
+  geom_line(aes(y = Respiratory * fator, color = "Respiratory hospitalizations"),
             linewidth = 1, na.rm = TRUE) +
-  geom_line(aes(y = Circulatória * fator, color = "Internações circulatórias"),
+  geom_line(aes(y = Circulatory * fator, color = "Circulatory hospitalizations"),
             linewidth = 1, na.rm = TRUE) +
   
   scale_y_continuous(
-    name = "Focos de queimadas",
+    name = "Wildfire hotspots",
     limits = c(0, limite_focos),
     labels = label_comma(big.mark = ".", decimal.mark = ","),
     sec.axis = sec_axis(
       ~. / fator,
-      name = "Internações por causas respiratória e circulatória",
+      name = "Hospital admissions due to respiratory and circulatory causes",
       labels = label_comma(big.mark = ".", decimal.mark = ",")
     )
   ) +
@@ -312,16 +312,16 @@ fig1 <- ggplot(dados_figura1, aes(x = data)) +
   scale_color_manual(
     name = "",
     values = c(
-      "Internações respiratórias" = "#3498DB",
-      "Internações circulatórias" = "#2ECC71"
+      "Respiratory hospitalizations" = "#3498DB",
+      "Circulatory hospitalizations" = "#2ECC71"
     )
   ) +
   
   scale_x_date(date_breaks = "3 months", date_labels = "%b/%Y", expand = c(0, 0)) +
   
   labs(
-    x = "Data",
-    y = "Focos de queimadas"
+    x = "Date",
+    y = "Wildfire hotspots"
   ) +
   
   theme_minimal() +
@@ -342,9 +342,9 @@ print(fig1)
 ggsave("figura1_serie_historica_mensal.png", fig1, width = 12, height = 7, dpi = 300, bg = "white")
 
 ## ============================================================
-## FIGURA 2: Distribuição mensal — precipitação média, dias sem
-## chuva (média) e FRP médio na data de ocorrência dos focos
-## (Região Norte, 2020-2025)
+## FIGURE 2: Monthly distribution — mean precipitation, days without
+## rain (mean), and mean FRP on the dates when hotspots occurred
+## (Northern Region, 2020–2025)
 ## ============================================================
 #
 
@@ -353,20 +353,20 @@ library(ggplot2)
 library(scales)
 
 # ------------------------------------------------------------
-# 1. Limpeza: substituir -999 por NA em numero_dias_sem_chuva
+# 1. Cleanup: replace -999 with NA in numero_dias_sem_chuva
 # ------------------------------------------------------------
 focos <- focos %>%
   mutate(numero_dias_sem_chuva = na_if(numero_dias_sem_chuva, -999))
 
 # ------------------------------------------------------------
-# 2. Agregação mensal
+# 2. Monthly aggregation
 # ------------------------------------------------------------
-meses_ordem <- c("jan", "fev", "mar", "abr", "mai", "jun",
-                 "jul", "ago", "set", "out", "nov", "dez")
+meses_ordem <- c("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 dados_figura2 <- focos %>%
   filter(ano %in% c("2020", "2021", "2022", "2023", "2024", "2025")) %>%
-  mutate(mes_num = as.numeric(mes)) %>%   # garanta que 'mes' já é 1-12
+  mutate(mes_num = as.numeric(mes)) %>%   # ensure 'mes' is already 1–12
   group_by(mes_num) %>%
   summarise(
     precipitacao_media   = mean(precipitacao, na.rm = TRUE),
@@ -378,7 +378,7 @@ dados_figura2 <- focos %>%
   mutate(mes_nome = factor(meses_ordem[mes_num], levels = meses_ordem))
 
 # ------------------------------------------------------------
-# 3. Fatores de escala — agora tudo em função do FRP (base = coluna)
+# 3. Scale factors — now everything is based on FRP (base = bar)
 # ------------------------------------------------------------
 fator_precip <- max(dados_figura2$frp_media, na.rm = TRUE) /
   max(dados_figura2$precipitacao_media, na.rm = TRUE)
@@ -387,49 +387,49 @@ fator_dias <- max(dados_figura2$frp_media, na.rm = TRUE) /
   max(dados_figura2$dias_sem_chuva_media, na.rm = TRUE)
 
 # ------------------------------------------------------------
-# 4. Gráfico
+# 4. Plot
 # ------------------------------------------------------------
 fig2 <- ggplot(dados_figura2, aes(x = mes_nome)) +
   
-  # Coluna de FRP médio (vermelha)
+  # Mean FRP bar (red)
   geom_col(aes(y = frp_media),
            fill = "#E74C3C", alpha = 0.7, width = 0.6) +
   
-  # Linha de precipitação média
-  geom_line(aes(y = precipitacao_media * fator_precip, color = "Precipitação média"),
+  # Mean precipitation line
+  geom_line(aes(y = precipitacao_media * fator_precip, color = "Mean precipitation"),
             linewidth = 1.2, group = 1) +
-  geom_point(aes(y = precipitacao_media * fator_precip, color = "Precipitação média"), size = 3) +
+  geom_point(aes(y = precipitacao_media * fator_precip, color = "Mean precipitation"), size = 3) +
   
-  # Linha de dias sem chuva (média)
-  geom_line(aes(y = dias_sem_chuva_media * fator_dias, color = "Dias sem chuva (média)"),
+  # Days without rain line (mean)
+  geom_line(aes(y = dias_sem_chuva_media * fator_dias, color = "Days without rain (mean)"),
             linewidth = 1.2, group = 1) +
-  geom_point(aes(y = dias_sem_chuva_media * fator_dias, color = "Dias sem chuva (média)"), size = 3) +
+  geom_point(aes(y = dias_sem_chuva_media * fator_dias, color = "Days without rain (mean)"), size = 3) +
   
-  # Escala Y com eixo secundário (referência: precipitação, à direita)
+  # Y scale with secondary axis (reference: precipitation, on the right)
   scale_y_continuous(
-    name = "FRP médio (W/m²)",
+    name = "Mean FRP (W/m²)",
     labels = label_comma(big.mark = ".", decimal.mark = ","),
     sec.axis = sec_axis(~. / fator_precip,
-                        name = "Precipitação média (mm)",
+                        name = "Mean precipitation (mm)",
                         labels = label_comma(big.mark = ".", decimal.mark = ","))
   ) +
   
-  # Cores das linhas
+  # Line colors
   scale_color_manual(
     name = "",
     values = c(
-      "Precipitação média"     = "#5DADE2",
-      "Dias sem chuva (média)" = "#23c423"
+      "Mean precipitation"     = "#5DADE2",
+      "Days without rain (mean)" = "#23c423"
     )
   ) +
   
   # Labels
   labs(
-    x = "Mês",
+    x = "Month",
     y = NULL
   ) +
   
-  # Tema
+  # Theme
   theme_minimal() +
   theme(
     axis.text.x        = element_text(size = 10),
@@ -446,42 +446,42 @@ print(fig2)
 ggsave("figura2_distribuicao_mensal.png", fig2, width = 12, height = 7, dpi = 300, bg = "white")
 ```
 
-## ⚠️ Notas Importantes
+## ⚠️ Important Notes
 
-### Tempo de Execução
-- O download de dados do INPE pode levar **15-30 minutos**
-- O download de dados do DATASUS pode levar **10-20 minutos**
-- Tempo total estimado: **30-50 minutos**
+### Execution Time
+- Downloading INPE data may take **15–30 minutes**.
+- Downloading DATASUS data may take **10–20 minutes**.
+- Estimated total time: **30–50 minutes**.
 
-### Limitações de Dados
-- O INPE pode ter atrasos na disponibilização de dados recentes
-- Dados do DATASUS estão sujeitos a atualizações periódicas
-- Alguns períodos podem ter dados incompletos ou indisponíveis
+### Data Limitations
+- INPE may delay the availability of recent data.
+- DATASUS data are subject to periodic updates.
+- Some periods may have incomplete or unavailable data.
 
-### Requisitos de Conexão
-- Conexão estável com a internet é essencial
-- O parâmetro `timeout = 1800` (30 minutos) pode precisar ser aumentado em conexões lentas
+### Connection Requirements
+- A stable internet connection is essential.
+- The `timeout = 1800` parameter (30 minutes) may need to be increased on slow connections.
 
-## 📚 Referências
+## 📚 References
 
-### Pacote queimadasR
+### queimadasR Package
 
-O pacote `queimadasR` permite acesso direto aos dados do sistema BDQueimadas, incluindo:
+The `queimadasR` package provides direct access to data from the BDQueimadas system, including:
 
-- 🔥 Focos de calor
-- 🌡️ Índice de risco de fogo
-- 🌧️ Variáveis meteorológicas associadas
-- 🌎 Informações espaciais (estado, município, bioma)
-- ⚡ FRP (Fire Radiative Power)
+- 🔥 Fire hotspots.
+- 🌡️ Fire risk index.
+- 🌧️ Associated meteorological variables.
+- 🌎 Spatial information (state, municipality, biome).
+- ⚡ FRP (Fire Radiative Power).
 
-Os dados são oficiais e públicos, fornecidos pelo Instituto Nacional de Pesquisas Espaciais através do Programa Queimadas.
+The data are official and public, provided by the National Institute for Space Research through the Wildfires Program.
 
-**Citação do pacote queimadasR:**
+**Citation for the `queimadasR` package:**
 
-**Formato ABNT:**
-TASSINARI, Wagner S.; PACIFICO, Roni dos Santos Jorge; FERREIRA, Manuela dos Santos; OLIVEIRA, Liliane de Fátima Antônio; HOKERBERG, Yara Hahr Marques; SANTOS, Heloísa Ferreira Pinto; SAUCHA, Camylla Veloso Valença; OLIVEIRA, Raquel de Vasconcellos Carvalhaes. **queimadasR**: Pacote para download e análise de dados de queimadas do INPE. Versão 0.2.0. 2026. Disponível em: https://github.com/wtassinari/queimadasR
+**ABNT format:**
+TASSINARI, Wagner S.; PACIFICO, Roni dos Santos Jorge; FERREIRA, Manuela dos Santos; OLIVEIRA, Liliane de Fátima Antônio; HOKERBERG, Yara Hahr Marques; SANTOS, Heloísa Ferreira Pinto; SAUCHA, Camylla Veloso Valença; OLIVEIRA, Raquel de Vasconcellos Carvalhaes. **queimadasR**: Pacote para download e análise de dados de queimadas do INPE. Version 0.2.0. 2026. Available at: https://github.com/wtassinari/queimadasR
 
-**Formato BibTeX:**
+**BibTeX format:**
 ```bibtex
 @software{queimadasR2026,
   title = {queimadasR: Pacote para download e análise de dados de queimadas do INPE},
@@ -497,5 +497,6 @@ TASSINARI, Wagner S.; PACIFICO, Roni dos Santos Jorge; FERREIRA, Manuela dos San
 }
 ```
 
-**Mais informações:** [Portal BDQueimadas INPE](https://terrabrasilis.dpi.inpe.br/queimadas/bdqueimadas/)
+**More information:** [INPE BDQueimadas Portal](https://terrabrasilis.dpi.inpe.br/queimadas/bdqueimadas/)
+
 
