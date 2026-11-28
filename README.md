@@ -445,6 +445,363 @@ print(fig2)
 
 ggsave("figura2_distribuicao_mensal.png", fig2, width = 12, height = 7, dpi = 300, bg = "white")
 ```
+## ============================================================
+## FIGURE 3: Point pattern of wildfire foci — Acre, Amapá and
+## Rondônia (2020–2025)
+## ============================================================
+##
+## One panel per state and per year. Each dot is one fire hotspot
+## detected by the AQUA_M-T sensor; thin grey lines are municipal
+## boundaries (IBGE, 2020); the thick dark line is the state border.
+##
+## This script is written to be read from top to bottom. There are
+## no loops and no user-defined functions: the three states are
+## built one at a time (Acre, then Amapá, then Rondônia) and are
+## only stacked at the very end. If you need to change a single
+## state, you change a single block.
+##
+## ------------------------------------------------------------
+## WHAT THIS SCRIPT NEEDS (built by the previous blocks)
+## ------------------------------------------------------------
+##   hotspots      data frame of hotspots, one row per detection,
+##                 with columns: latitude, longitude, ano, rotulo
+##                 (from queimadasR::download_fire_spots())
+##   states        sf object, state polygons, with column rotulo
+##                 (from geobr::read_state())
+##   municipalities sf object, municipality polygons, with column
+##                 rotulo (from geobr::read_municipality())
+##   yearly_table  data frame with columns: rotulo, ano, n_focos
+##                 (one row per state-year, used for panel labels)
+##
+##   Packages: sf, dplyr, ggplot2, patchwork
+## ------------------------------------------------------------
+## WHAT THIS SCRIPT PRODUCES
+## ------------------------------------------------------------
+##   figuras/figura2_mapas_focos_AC_AP_RO.png   (300 dpi, for review)
+##   figuras/figura2_mapas_focos_AC_AP_RO.pdf   (vector, for submission)
+## ============================================================
+
+library(sf)        # spatial objects (st_as_sf, st_bbox)
+library(dplyr)     # data manipulation (filter, mutate)
+library(ggplot2)   # the plots
+library(patchwork) # stacking the three panels
+
+dir.create("figuras", showWarnings = FALSE)
+
+
+## ============================================================
+## PART 1 — Turn the hotspots into a spatial object
+## ============================================================
+## The hotspot table has longitude and latitude as two ordinary
+## columns. st_as_sf() converts them into a single geometry column,
+## so that the points can be drawn with geom_sf() and clipped like
+## any other sf object. The CRS is 4326 (WGS 84, decimal degrees),
+## the same system used by the geobr meshes, so no reprojection is
+## needed anywhere in this script.
+
+hotspots_sf <- hotspots %>%
+  filter(!is.na(latitude), !is.na(longitude)) %>%
+  st_as_sf(coords = c("longitude", "latitude"), crs = 4326, remove = FALSE)
+
+## Panel labels: year plus the number of foci in that year.
+## The asterisk marks 2025, whose BDQueimadas files are still under
+## partial consolidation (about one third of the usual volume) and
+## therefore are not comparable with the previous years.
+##
+## Note on number formatting: big.mark = "." and decimal.mark = ","
+## follow the Brazilian convention (9.193). For an English-only
+## version, swap them: big.mark = "," and decimal.mark = ".".
+
+year_labels <- yearly_table %>%
+  mutate(
+    ano = as.integer(ano),
+    year_lab = paste0(
+      ano, ifelse(ano == 2025, "*", ""),
+      "\n(n = ", format(n_focos, big.mark = ".", decimal.mark = ",",
+                        trim = TRUE), ")"
+    )
+  )
+
+## The panels are drawn in the order of the factor levels, so the
+## levels must be set explicitly. Otherwise ggplot2 would sort the
+## labels alphabetically ("2020 (n = 9.193)", "2021 (n = 8.828)"...)
+## and the years would come out in the wrong order.
+
+year_labels <- year_labels[order(year_labels$rotulo, year_labels$ano), ]
+year_labels$year_lab <- factor(year_labels$year_lab,
+                               levels = unique(year_labels$year_lab))
+
+## Attach the label to each hotspot, by state and year. From here on,
+## every point already knows which panel it belongs to, and
+## facet_wrap() can do the splitting on its own.
+
+hotspots_sf <- merge(hotspots_sf, year_labels[, c("rotulo", "ano", "year_lab")],
+                     by = c("rotulo", "ano"), all.x = TRUE)
+
+## Three slices of hotspots — one per state. This is the step that
+## replaces the loop: instead of iterating over a list of states,
+## each state gets its own named object.
+
+hotspots_ac <- hotspots_sf[hotspots_sf$rotulo == "Acre (AC)", ]
+hotspots_ap <- hotspots_sf[hotspots_sf$rotulo == "Amapá (AP)", ]
+hotspots_ro <- hotspots_sf[hotspots_sf$rotulo == "Rondônia (RO)", ]
+
+## Three slices of state polygons, and three of municipalities.
+## Same pattern: one object per state, written out.
+
+state_ac <- states[states$rotulo == "Acre (AC)", ]
+state_ap <- states[states$rotulo == "Amapá (AP)", ]
+state_ro <- states[states$rotulo == "Rondônia (RO)", ]
+
+muni_ac <- municipalities[municipalities$rotulo == "Acre (AC)", ]
+muni_ap <- municipalities[municipalities$rotulo == "Amapá (AP)", ]
+muni_ro <- municipalities[municipalities$rotulo == "Rondônia (RO)", ]
+
+## Two objects reused by the three panels: the theme and the colour
+## scale. They are ggplot2 objects, not functions — they exist only
+## so that the three panels look identical without repeating the
+## same twenty lines three times.
+
+map_theme <- theme_minimal(base_size = 9) +
+  theme(
+    panel.background  = element_rect(fill = "white", color = NA),
+    plot.background   = element_rect(fill = "white", color = NA),
+    panel.border      = element_rect(fill = NA, color = "grey85", linewidth = 0.3),
+    panel.grid        = element_blank(),
+    axis.text         = element_blank(),   # maps do not need axes
+    axis.ticks        = element_blank(),
+    axis.title.y      = element_text(angle = 90, face = "bold", size = 9.5,
+                                     margin = margin(r = 8)),
+    strip.text        = element_text(size = 7.8, lineheight = 0.95,
+                                     margin = margin(b = 3)),
+    strip.background  = element_blank(),
+    panel.spacing     = unit(3, "pt"),
+    plot.margin       = margin(5, 3, 2, 2),
+    legend.position   = "bottom",
+    legend.text       = element_text(size = 9),
+    legend.key        = element_blank(),
+    legend.margin     = margin(t = 2, b = 2),
+    legend.spacing.x  = unit(4, "pt")
+  )
+
+## The colour scale is defined once, by name ("Fire foci",
+## "Municipal boundary"). Each layer then declares its own name
+## inside aes(color = ...), and ggplot2 builds a single legend from
+## the two. override.aes() fixes how each key looks: a dot for the
+## foci, a line for the boundaries — otherwise both would appear as
+## points in the legend.
+
+color_scale <- scale_color_manual(
+  name = NULL,
+  values = c("Fire foci" = "#C0392B", "Municipal boundary" = "grey70"),
+  guide = guide_legend(override.aes = list(
+    size = c(2.4, NA), linetype = c(0, 1), linewidth = c(NA, 0.4),
+    alpha = c(1, 1)
+  ))
+)
+
+## Margin, in degrees, added around each state. Defined once here
+## and reused by the three states, so that all panels have the same
+## amount of breathing space.
+
+margin_deg <- 0.10
+
+
+## ============================================================
+## PART 2 — Acre
+## ============================================================
+## Four steps, all explicit.
+
+## (a) Panel limits. The bounding box of the state, expanded by the
+##     margin. The same box is used for the six years of this row:
+##     that is what keeps the scale identical from panel to panel.
+##     Without it, ggplot2 would fit each year separately and a
+##     sparse year would be drawn at a larger scale than a dense one.
+
+bbox_ac <- st_bbox(state_ac)
+xlim_ac <- c(bbox_ac["xmin"] - margin_deg, bbox_ac["xmax"] + margin_deg)
+ylim_ac <- c(bbox_ac["ymin"] - margin_deg, bbox_ac["ymax"] + margin_deg)
+
+## (b) Scale bar of 100 km. One degree of longitude is worth
+##     111.32 km at the equator and less as you move away from it,
+##     so the bar length has to be computed for the mean latitude of
+##     the state — it cannot be a fixed number of degrees.
+##     The bar starts a little inside the lower-left corner.
+
+lat_ac      <- mean(ylim_ac)
+dlon_ac     <- 100 / (111.32 * cos(lat_ac * pi / 180))
+scale_bar_ac <- data.frame(
+  x = xlim_ac[1] + 0.04 * diff(xlim_ac),
+  y = ylim_ac[1] + 0.05 * diff(ylim_ac)
+)
+scale_bar_ac$xend <- scale_bar_ac$x + dlon_ac
+
+## (c) Row height. The ratio between height and width of the box
+##     tells how tall this row must be so that the state is not
+##     distorted. Used later in plot_layout(heights = ...).
+
+height_ac <- diff(ylim_ac) / diff(xlim_ac)
+
+## (d) The panel. The order of the layers is the drawing order:
+##     state fill, then municipal boundaries, then the foci, then
+##     the state outline (on top of the points, so the border stays
+##     sharp), and finally the scale bar.
+##     facet_wrap(~ year_lab, nrow = 1) puts the six years side by
+##     side; coord_sf() fixes the box and keeps the 1:1 aspect.
+
+panel_ac <- ggplot() +
+  geom_sf(data = state_ac, fill = "grey97", color = NA) +
+  geom_sf(data = muni_ac, aes(color = "Municipal boundary"),
+          fill = NA, linewidth = 0.18, key_glyph = draw_key_path) +
+  geom_sf(data = hotspots_ac, aes(color = "Fire foci"),
+          size = 0.30, alpha = 0.40, stroke = 0) +
+  geom_sf(data = state_ac, fill = NA, color = "grey20", linewidth = 0.45) +
+  geom_segment(data = scale_bar_ac, aes(x = x, xend = xend, y = y, yend = y),
+               linewidth = 0.5, color = "grey15") +
+  geom_text(data = scale_bar_ac, aes(x = (x + xend) / 2, y = y, label = "100 km"),
+            vjust = -0.7, size = 2.2, color = "grey15") +
+  color_scale +
+  facet_wrap(~ year_lab, nrow = 1) +
+  coord_sf(xlim = xlim_ac, ylim = ylim_ac, expand = FALSE, clip = "off") +
+  labs(x = NULL, y = "Acre (AC)") +
+  map_theme
+
+
+## ============================================================
+## PART 3 — Amapá
+## ============================================================
+## Exactly the same four steps, now with the Amapá objects. Nothing
+## is shared with the Acre block except the theme, the colour scale
+## and the margin — which is the point: you can run only this block,
+## change it, and the other two states stay untouched.
+
+bbox_ap <- st_bbox(state_ap)
+xlim_ap <- c(bbox_ap["xmin"] - margin_deg, bbox_ap["xmax"] + margin_deg)
+ylim_ap <- c(bbox_ap["ymin"] - margin_deg, bbox_ap["ymax"] + margin_deg)
+
+lat_ap       <- mean(ylim_ap)
+dlon_ap      <- 100 / (111.32 * cos(lat_ap * pi / 180))
+scale_bar_ap <- data.frame(
+  x = xlim_ap[1] + 0.04 * diff(xlim_ap),
+  y = ylim_ap[1] + 0.05 * diff(ylim_ap)
+)
+scale_bar_ap$xend <- scale_bar_ap$x + dlon_ap
+
+height_ap <- diff(ylim_ap) / diff(xlim_ap)
+
+panel_ap <- ggplot() +
+  geom_sf(data = state_ap, fill = "grey97", color = NA) +
+  geom_sf(data = muni_ap, aes(color = "Municipal boundary"),
+          fill = NA, linewidth = 0.18, key_glyph = draw_key_path) +
+  geom_sf(data = hotspots_ap, aes(color = "Fire foci"),
+          size = 0.30, alpha = 0.40, stroke = 0) +
+  geom_sf(data = state_ap, fill = NA, color = "grey20", linewidth = 0.45) +
+  geom_segment(data = scale_bar_ap, aes(x = x, xend = xend, y = y, yend = y),
+               linewidth = 0.5, color = "grey15") +
+  geom_text(data = scale_bar_ap, aes(x = (x + xend) / 2, y = y, label = "100 km"),
+            vjust = -0.7, size = 2.2, color = "grey15") +
+  color_scale +
+  facet_wrap(~ year_lab, nrow = 1) +
+  coord_sf(xlim = xlim_ap, ylim = ylim_ap, expand = FALSE, clip = "off") +
+  labs(x = NULL, y = "Amapá (AP)") +
+  map_theme
+
+
+## ============================================================
+## PART 4 — Rondônia
+## ============================================================
+## Same four steps again, now with the Rondônia objects.
+
+bbox_ro <- st_bbox(state_ro)
+xlim_ro <- c(bbox_ro["xmin"] - margin_deg, bbox_ro["xmax"] + margin_deg)
+ylim_ro <- c(bbox_ro["ymin"] - margin_deg, bbox_ro["ymax"] + margin_deg)
+
+lat_ro       <- mean(ylim_ro)
+dlon_ro      <- 100 / (111.32 * cos(lat_ro * pi / 180))
+scale_bar_ro <- data.frame(
+  x = xlim_ro[1] + 0.04 * diff(xlim_ro),
+  y = ylim_ro[1] + 0.05 * diff(ylim_ro)
+)
+scale_bar_ro$xend <- scale_bar_ro$x + dlon_ro
+
+height_ro <- diff(ylim_ro) / diff(xlim_ro)
+
+panel_ro <- ggplot() +
+  geom_sf(data = state_ro, fill = "grey97", color = NA) +
+  geom_sf(data = muni_ro, aes(color = "Municipal boundary"),
+          fill = NA, linewidth = 0.18, key_glyph = draw_key_path) +
+  geom_sf(data = hotspots_ro, aes(color = "Fire foci"),
+          size = 0.30, alpha = 0.40, stroke = 0) +
+  geom_sf(data = state_ro, fill = NA, color = "grey20", linewidth = 0.45) +
+  geom_segment(data = scale_bar_ro, aes(x = x, xend = xend, y = y, yend = y),
+               linewidth = 0.5, color = "grey15") +
+  geom_text(data = scale_bar_ro, aes(x = (x + xend) / 2, y = y, label = "100 km"),
+            vjust = -0.7, size = 2.2, color = "grey15") +
+  color_scale +
+  facet_wrap(~ year_lab, nrow = 1) +
+  coord_sf(xlim = xlim_ro, ylim = ylim_ro, expand = FALSE, clip = "off") +
+  labs(x = NULL, y = "Rondônia (RO)") +
+  map_theme
+
+
+## ============================================================
+## PART 5 — Stack the three panels
+## ============================================================
+## The slash operator comes from patchwork: (A / B / C) stacks the
+## three plots vertically. Two settings matter here:
+##
+##   guides = "collect"   the legend is collected once, at the
+##                        bottom of the whole figure, instead of
+##                        being repeated under each state
+##   heights = c(...)     each row gets a height proportional to the
+##                        shape of its state, so that the three maps
+##                        keep the same scale and no white space is
+##                        left over
+##
+## plot_annotation() adds the note about 2025, so the caveat travels
+## with the image in any reproduction.
+
+map_figure <- (panel_ac / panel_ap / panel_ro) +
+  plot_layout(
+    guides  = "collect",
+    heights = c(height_ac, height_ap, height_ro)
+  ) +
+  plot_annotation(
+    caption = paste0("* 2025: preliminary data - partial consolidation in ",
+                     "BDQueimadas (INPE); not directly comparable with ",
+                     "previous years."),
+    theme = theme(
+      plot.caption    = element_text(size = 7.5, color = "grey30", hjust = 0),
+      legend.position = "bottom"
+    )
+  )
+
+
+## ============================================================
+## PART 6 — Save
+## ============================================================
+## The width is fixed (six panels per row). The height is derived
+## from it: the usable width is divided by six to get the width of
+## one panel, multiplied by the sum of the row proportions, plus a
+## fixed allowance for the labels above and the legend below.
+## Change the width and the height follows — no trial and error.
+
+map_width <- 12.5
+map_height <- (map_width - 0.55) / 6 *
+  (height_ac + height_ap + height_ro) + 1.15
+
+map_file <- file.path("figuras", "figura2_mapas_focos_AC_AP_RO.png")
+
+ggsave(map_file, map_figure,
+       width = map_width, height = map_height, dpi = 300, bg = "white")
+message("Figure saved: ", map_file)
+
+## The same figure again, now as vector PDF, which is what journals
+## usually ask for. Only the extension changes.
+
+ggsave(sub("\\.png$", ".pdf", map_file), map_figure,
+       width = map_width, height = map_height, bg = "white")
+message("Figure saved: ", sub("\\.png$", ".pdf", map_file))
 
 ## ⚠️ Important Notes
 
